@@ -49,14 +49,14 @@ export default function RegisterPage() {
         name: data.name,
         email: data.email,
         password: data.password
-      });
+      }, { skipRefetch: true });
       await logout();
       navigate('/auth/login?registered=true');
     } catch (err) {
       const e = err as Record<string, unknown>;
       const body = e?.body as Record<string, unknown> | undefined;
       setError(
-        (body?.message as string) || (e instanceof Error ? e.message : t('auth.registerFailed'))
+        (e instanceof Error && e.message) || (body?.message as string) || t('auth.registerFailed')
       );
     } finally {
       setIsLoading(false);

@@ -19,7 +19,7 @@ interface AuthState {
   refresh: () => Promise<void>;
   updateUser: (data: { name?: string; image?: string }) => Promise<void>;
   changePassword: (data: { currentPassword: string; newPassword: string; revokeOtherSessions?: boolean }) => Promise<void>;
-  register: (data: { email: string; password: string; name: string }) => Promise<void>;
+  register: (data: { email: string; password: string; name: string }, options?: { skipRefetch?: boolean }) => Promise<void>;
   forgetPassword: (email: string) => Promise<void>;
 }
 
@@ -41,15 +41,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string, rememberMe?: boolean) => {
     const { data, error } = await authClient.signIn.email({ email, password, rememberMe });
-    if (error) throw new Error(error.message || 'Invalid email or password');
+    if (error) {
+      const err = new Error(error.message || 'Invalid email or password') as Error & { status?: number; code?: string };
+      err.status = error.status;
+      err.code = (error as { code?: string }).code;
+      throw err;
+    }
     await refetch();
     return data.user as unknown as User;
   };
 
-  const register = async (data: { email: string; password: string; name: string }) => {
+  const register = async (data: { email: string; password: string; name: string }, options?: { skipRefetch?: boolean }) => {
     const { error } = await authClient.signUp.email(data);
-    if (error) throw new Error(error.message || 'Failed to register');
-    await refetch();
+    if (error) {
+      const err = new Error(error.message || 'Failed to register') as Error & { status?: number; code?: string };
+      err.status = error.status;
+      err.code = (error as { code?: string }).code;
+      throw err;
+    }
+    if (!options?.skipRefetch) {
+      await refetch();
+    }
   };
 
   const logout = async () => {
