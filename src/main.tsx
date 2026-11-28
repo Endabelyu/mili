@@ -12,6 +12,8 @@ import { ApiError } from './api/client';
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
+      // Suppress 401 toast spam during logout or session expiration (ProtectedRoute handles redirect)
+      if (error instanceof ApiError && error.status === 401) return;
       const message = error instanceof ApiError ? error.message : 'Terjadi kesalahan pada sistem';
       window.dispatchEvent(new CustomEvent('app-error', { detail: { message } }));
     },

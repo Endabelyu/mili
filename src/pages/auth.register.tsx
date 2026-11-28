@@ -25,7 +25,7 @@ const registerSchema = z.object({
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
-  const { register: authRegister, logout } = useAuth();
+  const { register: authRegister } = useAuth();
   const navigate = useNavigate();
   const { t } = usePreferences();
   const [showPassword, setShowPassword] = useState(false);
@@ -50,7 +50,6 @@ export default function RegisterPage() {
         email: data.email,
         password: data.password
       }, { skipRefetch: true });
-      await logout();
       navigate('/auth/login?registered=true');
     } catch (err) {
       const e = err as Record<string, unknown>;
